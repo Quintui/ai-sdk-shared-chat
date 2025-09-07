@@ -5,9 +5,12 @@ import { SelectionMenu } from "@/components/chat/selection-menu";
 import { useSharedChatContext } from "../chat-provider";
 
 import { useChat } from "@ai-sdk/react";
+import { AnimatePresence, motion } from "motion/react";
+import { Response } from "../ai-elements/response";
 
 export function DocumentPanel() {
-  const { openedDocumentId, chat } = useSharedChatContext();
+  const { openedDocumentId, chat, setOpenedDocumentId } =
+    useSharedChatContext();
   const { messages, sendMessage } = useChat({
     chat,
   });
@@ -86,68 +89,18 @@ export function DocumentPanel() {
   };
 
   return (
-    <div className="flex-1 flex flex-col relative">
-      {!openedDocumentId ? (
-        <div className="flex-1 grid place-items-center p-8">
-          <div className="text-center max-w-md mx-auto">
-            {/* Icon */}
-            <div className="mx-auto mb-4 h-12 w-12 rounded-xl border border-[#e5e5e5]/15 bg-transparent flex items-center justify-center">
-              <svg
-                className="h-6 w-6 text-[#e5e5e5]/60"
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                aria-hidden="true"
-              >
-                <path
-                  d="M8 4h5l5 5v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M13 4v4a1 1 0 0 0 1 1h4"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
-
-            {/* Text */}
-            <h2 className="text-[#e5e5e5] text-lg font-medium">
-              No document open
-            </h2>
-            <p className="text-[#e5e5e5]/70 text-sm mt-1">
-              Create a new document from your prompt or select one from the
-              list.
-            </p>
-
-            {/* Suggestions */}
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-              {[
-                "Draft a project brief",
-                "Turn notes into a doc",
-                "Write a blog outline",
-              ].map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => sendSuggestion(s)}
-                  className="rounded-full border border-[#e5e5e5]/15 px-3 py-1 text-xs text-[#e5e5e5]/80 hover:border-[#e5e5e5]/30 hover:text-[#e5e5e5] transition-colors"
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      ) : (
-        <>
+    <AnimatePresence mode="wait" initial={false}>
+      {openedDocPart && (
+        <motion.div
+          key={openedDocPart.id}
+          initial={{ opacity: 0, x: 16 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: 16 }}
+          transition={{ duration: 0.2, ease: "easeOut" }}
+          className="flex-1 flex overflow-x-hidden border-l border-[#3a3a3a] flex-col overflow-y-auto"
+        >
           {/* Header */}
-          <div className="p-4 border-b border-[#3a3a3a]">
+          <div className="p-4 border-b border-[#3a3a3a] flex items-center justify-between gap-4">
             <h2 className="text-lg font-medium text-[#e5e5e5] flex items-center gap-2">
               {openedDocPart?.data.title || "Untitled"}
               <span className="inline-flex items-center gap-1 rounded-full bg-[#e5e5e5]/5 px-2 py-0.5 text-[11px] text-[#e5e5e5]/70">
@@ -161,6 +114,28 @@ export function DocumentPanel() {
                   : null}
               </span>
             </h2>
+            <button
+              type="button"
+              onClick={() => setOpenedDocumentId(null)}
+              className="inline-flex items-center justify-center rounded-md border border-[#e5e5e5]/15 text-[#e5e5e5]/70 hover:text-white hover:border-[#e5e5e5]/30 transition-colors h-8 w-8"
+              aria-label="Close document"
+              title="Close"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                className="w-4 h-4"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M6 6l12 12M18 6L6 18"
+                />
+              </svg>
+            </button>
           </div>
 
           {/* Canvas/Editor */}
@@ -169,12 +144,10 @@ export function DocumentPanel() {
               <div
                 ref={documentRef}
                 onMouseUp={handleTextSelection}
-                className="text-[#e5e5e5] leading-relaxed space-y-4 font-mono text-base select-text"
+                className="text-[#e5e5e5] leading-relaxed space-y-4  text-base select-text"
               >
                 {openedDocPart?.data.content ? (
-                  <pre className="whitespace-pre-wrap text-[#e5e5e5]">
-                    {openedDocPart.data.content}
-                  </pre>
+                  <Response className="">{openedDocPart.data.content}</Response>
                 ) : (
                   <p className="text-[#e5e5e5]/70">Waiting for content…</p>
                 )}
@@ -198,8 +171,8 @@ export function DocumentPanel() {
               setSelectionMenu((prev) => ({ ...prev, visible: false }))
             }
           />
-        </>
+        </motion.div>
       )}
-    </div>
+    </AnimatePresence>
   );
 }

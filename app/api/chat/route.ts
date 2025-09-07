@@ -57,7 +57,6 @@ const createDocumentTool = (writer: UIMessageStreamWriter<MyUiMessage>) => {
     ].join(" "),
     inputSchema: z.object({ title: z.string() }),
     outputSchema: z.object({
-      documentId: z.string(),
       text: z.string(),
     }),
     execute: async (input, { messages }) => {
@@ -131,7 +130,6 @@ const createDocumentTool = (writer: UIMessageStreamWriter<MyUiMessage>) => {
 
       return {
         text: `I created a document titled "${input.title}". You can open it by clicking the document card.`,
-        documentId,
       };
     },
   });

@@ -8,7 +8,7 @@ import { MyUiMessage } from "@/app/api/chat/route";
 interface ChatContextValue {
   chat: Chat<MyUiMessage>;
   clearChat: () => void;
-  setOpenedDocumentId: (id: string) => void;
+  setOpenedDocumentId: (id: string | null) => void;
   openedDocumentId: string | null;
 }
 

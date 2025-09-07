@@ -47,10 +47,58 @@ export const ChatPanel = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto p-6 relative border-r border-[#3a3a3a] size-full h-screen">
+    <div className="max-w-4xl mx-auto p-6 relative  size-full h-screen">
       <div className="flex flex-col h-full">
         <Conversation className="h-full">
-          <ConversationContent>
+          <ConversationContent className="h-full">
+            {messages.length === 0 && status !== "submitted" && (
+              <div className="min-h-full grid place-items-center py-12">
+                <div className="text-center max-w-md mx-auto">
+                  {/* Icon */}
+                  <div className="mx-auto mb-4 h-12 w-12 rounded-xl border border-[#e5e5e5]/15 bg-transparent flex items-center justify-center">
+                    <svg
+                      className="h-6 w-6 text-[#e5e5e5]/60"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M4 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H8l-4 4V5z"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </div>
+
+                  {/* Text */}
+                  <h2 className="text-[#e5e5e5] text-lg font-medium">
+                    Start a conversation
+                  </h2>
+                  <p className="text-[#e5e5e5]/70 text-sm mt-1">
+                    Ask a question or try one of the suggestions below to begin.
+                  </p>
+
+                  {/* Suggestions */}
+                  <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+                    {["Draft a project brief", "Turn notes into a doc", "Write a blog outline"].map(
+                      (s) => (
+                        <button
+                          key={s}
+                          type="button"
+                          onClick={() => sendMessage({ text: s })}
+                          className="rounded-full border border-[#e5e5e5]/15 px-3 py-1 text-xs text-[#e5e5e5]/80 hover:border-[#e5e5e5]/30 hover:text-[#e5e5e5] transition-colors"
+                        >
+                          {s}
+                        </button>
+                      )
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
             {messages.map((message) => (
               <div key={message.id}>
                 {message.role === "assistant" && (
@@ -138,3 +186,4 @@ export const ChatPanel = () => {
     </div>
   );
 };
+
