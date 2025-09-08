@@ -75,15 +75,15 @@ export function DocumentPanel() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [selectionMenu.visible]);
 
-  const sendSuggestion = (suggestion: string) => {
-    sendMessage({
-      text: suggestion,
-    });
-  };
-
   const handleApply = () => {
     sendMessage({
-      text: `Here is the selected text: ${selectionMenu.selectedText}. Here is the user's input: ${selectionMenu.inputValue}`,
+      text: `
+      User requested changes to the document.
+      Here is the selected text: ${selectionMenu.selectedText}. 
+      Here is the user's input: ${selectionMenu.inputValue}`,
+      metadata: {
+        documentId: openedDocumentId || undefined,
+      },
     });
     setSelectionMenu((prev) => ({ ...prev, visible: false }));
   };

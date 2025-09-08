@@ -4,9 +4,7 @@ import {
   createUIMessageStream,
   createUIMessageStreamResponse,
   generateId,
-  InferUITools,
   stepCountIs,
-  streamObject,
   streamText,
   tool,
   UIMessage,
@@ -15,7 +13,15 @@ import {
 import { z } from "zod";
 
 export async function POST(req: Request) {
-  const { messages }: { messages: UIMessage[] } = await req.json();
+  const {
+    messages,
+  }: { messages: MyUiMessage[]; documentId: string | undefined } =
+    await req.json();
+
+  const currentDocumentId =
+    messages[messages.length - 1]?.metadata?.documentId || undefined;
+
+  console.log("currentDocumentId", currentDocumentId);
 
   const stream = createUIMessageStream({
     execute: ({ writer }) => {
@@ -24,13 +30,19 @@ export async function POST(req: Request) {
         messages: convertToModelMessages(messages),
         stopWhen: stepCountIs(5),
         system: [
+          // Core behavior in this workspace
           "You are a focused chat assistant inside a document workspace.",
           "When the user asks to create, draft, write, outline, summarize into a doc, generate text, or produce any long-form content (e.g., article, blog post, notes, PRD, email, plan, poem, spec), you must call the createDocument tool.",
           "Do not paste the whole document in the chat transcript yourself — delegate to createDocument so the UI can stream it into a document card.",
           "If the user is not asking to create a document and just wants a short answer, answer succinctly in chat.",
           "After calling a tool and receiving results, do not include the written document content in your chat reply. Instead, acknowledge creation (e.g., ‘I created a document’) and invite the user to open it by clicking the document card.",
           "Ask brief clarifying questions only when essential; otherwise make a reasonable assumption and proceed.",
-        ].join("\n"),
+          "If the user asks to change, revise, update, or modify an existing document, ALWAYS create a NEW document reflecting the requested changes. Do NOT attempt to edit in-place or paste the revised document into chat.",
+          currentDocumentId &&
+            `Current document context: The user is viewing document with id: ${currentDocumentId}. Use this only as reference; still create a NEW document with changes.`,
+        ]
+          .filter(Boolean)
+          .join("\n"),
         tools: createTools(writer),
       });
 
@@ -56,9 +68,7 @@ const createDocumentTool = (writer: UIMessageStreamWriter<MyUiMessage>) => {
       "The UI streams the result into a document card.",
     ].join(" "),
     inputSchema: z.object({ title: z.string() }),
-    outputSchema: z.object({
-      text: z.string(),
-    }),
+    outputSchema: z.string(),
     execute: async (input, { messages }) => {
       const documentId = generateId();
       const { textStream } = streamText({
@@ -128,14 +138,13 @@ const createDocumentTool = (writer: UIMessageStreamWriter<MyUiMessage>) => {
         },
       });
 
-      return {
-        text: `I created a document titled "${input.title}". You can open it by clicking the document card.`,
-      };
+      return `<createDocument id="${documentId}">
+        ${fullContent}
+        </createDocument>`;
     },
   });
 };
 
-export type MyUiTools = InferUITools<ReturnType<typeof createTools>>;
 export type CreateDocumentPart = {
   status: "processing" | "streaming" | "success" | "error";
   content: string | undefined;
@@ -149,4 +158,4 @@ export type MyDataTypes = {
   };
 };
 
-export type MyUiMessage = UIMessage<unknown, MyDataTypes, MyUiTools>;
+export type MyUiMessage = UIMessage<{ documentId?: string }, MyDataTypes, any>;

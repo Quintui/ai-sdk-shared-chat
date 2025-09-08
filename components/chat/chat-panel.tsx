@@ -33,7 +33,7 @@ import DocumentCard from "./document-card";
 
 export const ChatPanel = () => {
   const [input, setInput] = useState("");
-  const { chat } = useSharedChatContext();
+  const { chat, openedDocumentId } = useSharedChatContext();
   const { messages, sendMessage, status } = useChat({
     chat,
   });
@@ -41,7 +41,10 @@ export const ChatPanel = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (input.trim()) {
-      sendMessage({ text: input });
+      sendMessage({
+        text: input,
+        metadata: { documentId: openedDocumentId || undefined },
+      });
       setInput("");
     }
   };
@@ -88,7 +91,12 @@ export const ChatPanel = () => {
                         <button
                           key={s}
                           type="button"
-                          onClick={() => sendMessage({ text: s })}
+                          onClick={() =>
+                            sendMessage({
+                              text: s,
+                              metadata: { documentId: openedDocumentId || undefined },
+                            })
+                          }
                           className="rounded-full border border-[#e5e5e5]/15 px-3 py-1 text-xs text-[#e5e5e5]/80 hover:border-[#e5e5e5]/30 hover:text-[#e5e5e5] transition-colors"
                         >
                           {s}

@@ -14,11 +14,18 @@ interface ChatContextValue {
 
 const ChatContext = createContext<ChatContextValue | undefined>(undefined);
 
+export const chatTransport = (documentId?: string) => {
+  return new DefaultChatTransport({
+    api: "/api/chat",
+    body: {
+      documentId,
+    },
+  });
+};
+
 function createChat() {
   return new Chat<MyUiMessage>({
-    transport: new DefaultChatTransport({
-      api: "/api/chat",
-    }),
+    transport: chatTransport(),
   });
 }
 
