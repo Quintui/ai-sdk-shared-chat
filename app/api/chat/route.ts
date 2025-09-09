@@ -37,7 +37,7 @@ export async function POST(req: Request) {
             `Current document context: The user is viewing document with id: ${currentDocumentId}. Use this only as reference; still create a NEW document with changes.`,
         ].join("\n"),
         stopWhen: stepCountIs(5),
-        tools: createTools(writer),
+        tools: { createDocument: createDocumentTool(writer) },
       });
 
       writer.merge(result.toUIMessageStream());
@@ -46,12 +46,6 @@ export async function POST(req: Request) {
 
   return createUIMessageStreamResponse({ stream });
 }
-
-const createTools = (writer: UIMessageStreamWriter<MyUiMessage>) => {
-  return {
-    createDocument: createDocumentTool(writer),
-  };
-};
 
 const createDocumentTool = (writer: UIMessageStreamWriter<MyUiMessage>) => {
   return tool({

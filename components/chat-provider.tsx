@@ -28,6 +28,7 @@ function createChat() {
 
 export function ChatProvider({ children }: { children: ReactNode }) {
   const [chat, setChat] = useState(() => createChat());
+
   const [openedDocumentId, setOpenedDocumentId] = useState<string | null>(null);
 
   const clearChat = () => {
