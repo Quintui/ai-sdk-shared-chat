@@ -14,12 +14,9 @@ interface ChatContextValue {
 
 const ChatContext = createContext<ChatContextValue | undefined>(undefined);
 
-export const chatTransport = (documentId?: string) => {
+export const chatTransport = () => {
   return new DefaultChatTransport({
     api: "/api/chat",
-    body: {
-      documentId,
-    },
   });
 };
 

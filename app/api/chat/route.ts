@@ -4,6 +4,8 @@ import {
   createUIMessageStream,
   createUIMessageStreamResponse,
   generateId,
+  generateObject,
+  InferUITool,
   stepCountIs,
   streamText,
   tool,
@@ -13,24 +15,17 @@ import {
 import { z } from "zod";
 
 export async function POST(req: Request) {
-  const {
-    messages,
-  }: { messages: MyUiMessage[]; documentId: string | undefined } =
-    await req.json();
+  const { messages }: { messages: MyUiMessage[] } = await req.json();
 
   const currentDocumentId =
     messages[messages.length - 1]?.metadata?.documentId || undefined;
 
-  console.log("currentDocumentId", currentDocumentId);
-
-  const stream = createUIMessageStream({
+  const stream = createUIMessageStream<MyUiMessage>({
     execute: ({ writer }) => {
       const result = streamText({
         model: openrouter("google/gemini-2.5-flash"),
         messages: convertToModelMessages(messages),
-        stopWhen: stepCountIs(5),
         system: [
-          // Core behavior in this workspace
           "You are a focused chat assistant inside a document workspace.",
           "When the user asks to create, draft, write, outline, summarize into a doc, generate text, or produce any long-form content (e.g., article, blog post, notes, PRD, email, plan, poem, spec), you must call the createDocument tool.",
           "Do not paste the whole document in the chat transcript yourself — delegate to createDocument so the UI can stream it into a document card.",
@@ -40,9 +35,8 @@ export async function POST(req: Request) {
           "If the user asks to change, revise, update, or modify an existing document, ALWAYS create a NEW document reflecting the requested changes. Do NOT attempt to edit in-place or paste the revised document into chat.",
           currentDocumentId &&
             `Current document context: The user is viewing document with id: ${currentDocumentId}. Use this only as reference; still create a NEW document with changes.`,
-        ]
-          .filter(Boolean)
-          .join("\n"),
+        ].join("\n"),
+        stopWhen: stepCountIs(5),
         tools: createTools(writer),
       });
 
@@ -101,31 +95,18 @@ const createDocumentTool = (writer: UIMessageStreamWriter<MyUiMessage>) => {
 
       let fullContent = "";
 
-      try {
-        for await (const chunk of textStream) {
-          fullContent += chunk;
+      for await (const chunk of textStream) {
+        fullContent += chunk;
 
-          writer.write({
-            type: "data-createDocument",
-            id: documentId,
-            data: {
-              status: "streaming",
-              content: fullContent,
-              title: input.title,
-            },
-          });
-        }
-      } catch (err) {
         writer.write({
           type: "data-createDocument",
           id: documentId,
           data: {
-            status: "error",
-            content: fullContent || undefined,
-            title: input.title || undefined,
+            status: "streaming",
+            content: fullContent,
+            title: input.title,
           },
         });
-        throw err;
       }
 
       writer.write({
@@ -138,9 +119,9 @@ const createDocumentTool = (writer: UIMessageStreamWriter<MyUiMessage>) => {
         },
       });
 
-      return `<createDocument id="${documentId}">
+      return `<created_document id="${documentId}">
         ${fullContent}
-        </createDocument>`;
+        </created_document>`;
     },
   });
 };
@@ -151,11 +132,7 @@ export type CreateDocumentPart = {
   title: string | undefined;
 };
 export type MyDataTypes = {
-  createDocument: {
-    status: "processing" | "streaming" | "success" | "error";
-    content: string | undefined;
-    title: string | undefined;
-  };
+  createDocument: CreateDocumentPart;
 };
 
 export type MyUiMessage = UIMessage<{ documentId?: string }, MyDataTypes, any>;

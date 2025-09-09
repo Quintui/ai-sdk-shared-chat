@@ -86,23 +86,27 @@ export const ChatPanel = () => {
 
                   {/* Suggestions */}
                   <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-                    {["Draft a project brief", "Turn notes into a doc", "Write a blog outline"].map(
-                      (s) => (
-                        <button
-                          key={s}
-                          type="button"
-                          onClick={() =>
-                            sendMessage({
-                              text: s,
-                              metadata: { documentId: openedDocumentId || undefined },
-                            })
-                          }
-                          className="rounded-full border border-[#e5e5e5]/15 px-3 py-1 text-xs text-[#e5e5e5]/80 hover:border-[#e5e5e5]/30 hover:text-[#e5e5e5] transition-colors"
-                        >
-                          {s}
-                        </button>
-                      )
-                    )}
+                    {[
+                      "Draft a project brief",
+                      "Turn notes into a doc",
+                      "Write a blog outline",
+                    ].map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() =>
+                          sendMessage({
+                            text: s,
+                            metadata: {
+                              documentId: openedDocumentId || undefined,
+                            },
+                          })
+                        }
+                        className="rounded-full border border-[#e5e5e5]/15 px-3 py-1 text-xs text-[#e5e5e5]/80 hover:border-[#e5e5e5]/30 hover:text-[#e5e5e5] transition-colors"
+                      >
+                        {s}
+                      </button>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -194,4 +198,3 @@ export const ChatPanel = () => {
     </div>
   );
 };
-
